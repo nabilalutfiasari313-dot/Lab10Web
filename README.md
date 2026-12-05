@@ -130,7 +130,7 @@ CREATE TABLE IF NOT EXISTS kategori (
 ### 5.1 Class `Mobil`
 
 <img width="225" height="239" alt="Screenshot 2026-12-03 185414" src="https://github.com/user-attachments/assets/65409f81-11c5-4481-8e00-1d4eccbd8b83" />
-<md>
+<br>
 <img width="308" height="377" alt="Screenshot 2026-12-03 185840" src="https://github.com/user-attachments/assets/99888ee0-f3c3-4886-a1aa-2bc000324809" />
 
 **Penjelasan:** Implementasi *class* `Mobil` sebagai latihan dasar konsep OOP pada modul praktikum.
@@ -138,7 +138,7 @@ CREATE TABLE IF NOT EXISTS kategori (
 ### 5.2 Class `Form` & Penggunaan `Form`
 
 <img width="350" height="247" alt="Screenshot 2026-12-03 190430" src="https://github.com/user-attachments/assets/6b8cea1d-4ac9-478f-bda7-7acaed9d378c" />
-<md>
+<br>
 <img width="340" height="237" alt="Screenshot 2026-12-03 190534" src="https://github.com/user-attachments/assets/98282716-7544-4055-8169-bde7bd9fa4ab" />
 
 **Penjelasan:** Implementasi *class* `Form` serta penggunaannya dalam menyusun elemen form pada aplikasi.
@@ -146,7 +146,7 @@ CREATE TABLE IF NOT EXISTS kategori (
 ### 5.3 Koneksi `Database` & Konfigurasi
 
 <img width="443" height="287" alt="Screenshot 2026-12-03 190911" src="https://github.com/user-attachments/assets/94008fab-c9cb-4642-9dff-36fcb9f3b3e7" />
-<md>
+<br>
 <img width="377" height="185" alt="Screenshot 2026-12-03 191418" src="https://github.com/user-attachments/assets/d018a946-67fd-4fcd-b09b-8483488c3862" />
 
 **Penjelasan:** Pengaturan konfigurasi koneksi dan implementasi *class* `Database` berbasis *prepared statement*.
@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS kategori (
 ### 5.4 Struktur Direktori & Template
 
 <img width="959" height="352" alt="Screenshot 2026-12-03 192725" src="https://github.com/user-attachments/assets/36467355-e138-4a66-8a07-220961c18106" />
-<md>
+<br>
 <img width="380" height="320" alt="Screenshot 2026-12-03 193016" src="https://github.com/user-attachments/assets/be4740fa-18e2-4f94-b782-ff93fecac9e8" />
 
 **Penjelasan:** Susunan folder proyek `Lab10Web` beserta komponen *template* (`header`, `sidebar`, `footer`).
@@ -162,7 +162,7 @@ CREATE TABLE IF NOT EXISTS kategori (
 ### 5.5 Routing & Hasil Pengujian CRUD
 
 <img width="368" height="325" alt="Screenshot 2026-12-03 194937" src="https://github.com/user-attachments/assets/0625ef3f-fdd3-4b4d-b2d8-f7b24f80680e" />
-<md>
+<br>
 <img width="218" height="193" alt="Screenshot 2026-12-03 200510" src="https://github.com/user-attachments/assets/6e3dd413-c857-45c2-9620-aab18a96a21d" />
 
 **Penjelasan:** Pengujian *routing* modular (`404` untuk rute tidak valid) serta operasi *Create, Read, Update,* dan *Delete* pada modul.
