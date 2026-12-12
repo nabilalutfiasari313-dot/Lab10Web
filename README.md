@@ -1,3 +1,248 @@
+# Praktikum 11 — Autentikasi, Role-Based Access Control (RBAC), & Keamanan Session (`lab10_php_oop`)
+
+## Identitas Praktikan
+- **Nama:** Nabila Lutfia Sari
+- **NIM:** 312510040
+- **Mata Kuliah:** Pemrograman Web
+- **Topik:** Autentikasi (Login, Register, Logout), Role-Based Access Control (RBAC), Proteksi Route, dan Manajemen Session Berbasis PHP OOP
+
+---
+
+## Tujuan Praktikum
+- Memahami autentikasi, otorisasi, session, dan cookie.
+- Mengembangkan registrasi pengguna dengan password hash.
+- Mengimplementasikan login, logout, dan verifikasi password.
+- Mengelola session PHP dan membatasi akses route berdasarkan status login/role.
+- Mengintegrasikan fitur autentikasi dengan Database, router, module, dan template Praktikum 10.
+
+---
+
+## Ringkasan Fitur & Arsitektur Aplikasi
+Aplikasi modular berbasis **PHP OOP** ini dilengkapi fitur autentikasi pengguna, pembatasan hak akses berdasarkan peran (`user` dan `admin`), serta *routing* terpusat melalui `index.php` dan aturan `.htaccess`:
+- **Registrasi & Login:** Menggunakan `password_hash()` saat menyimpan password ke database dan `password_verify()` saat memverifikasi kredensial saat login.
+- **Manajemen Session (`$_SESSION`):** Menyimpan status login dan data pengguna aktif (termasuk `role`), serta menghancurkan *session* saat *logout*.
+- **Proteksi Route & RBAC:** Route privat/terproteksi memeriksa status login sebelum menampilkan halaman, sedangkan route khusus admin membatasi akses hanya untuk pengguna dengan `role = admin`. Perubahan `role` pada tabel `users` memerlukan *logout* dan *login* ulang agar nilai *session* diperbarui.
+
+---
+
+## Struktur Direktori Project
+
+```text
+lab10_php_oop/
+├── class/
+│   ├── Auth.php
+│   ├── Database.php
+│   └── Form.php
+├── module/
+│   ├── admin/
+│   │   └── kelola.php
+│   ├── artikel/
+│   │   ├── index.php
+│   │   ├── tambah.php
+│   │   └── ubah.php
+│   ├── auth/
+│   │   ├── login.php
+│   │   ├── logout.php
+│   │   └── register.php
+│   └── dashboard/
+│       └── index.php
+├── screenshots/
+├── template/
+│   ├── footer.php
+│   ├── header.php
+│   └── sidebar.php
+├── .htaccess
+├── config.php
+├── form_input.php
+├── hash.php
+├── index.php
+├── mahasiswa.php
+├── mobil.php
+├── proses_post.php
+├── README.md
+├── tambah_user.php
+└── test_db.php
+```
+
+---
+
+## Konfigurasi Database & Perubahan Skema Tabel `users`
+
+### 1. Konfigurasi Koneksi Database
+Pengaturan koneksi database dikelola pada file konfigurasi/kelas database (`config.php` dan `class/Database.php`) menggunakan ekstensi MySQLi/PDO di lingkungan lokal XAMPP (`localhost`). Pastikan layanan **Apache** dan **MySQL** aktif sebelum menjalankan aplikasi.
+
+### 2. Perubahan Skema Tabel `users`
+Kolom password pada tabel `users` menggunakan tipe `VARCHAR(255)` (bukan `VARCHAR(32)` atau panjang terbatas lainnya) agar mampu menampung hasil *hash* panjang dan aman dari `password_hash()` (seperti algoritma `PASSWORD_DEFAULT` / bcrypt).
+
+```sql
+CREATE TABLE IF NOT EXISTS users (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+---
+
+## Daftar Route Utama
+
+| Route / Path | Akses / Proteksi | Fungsi |
+| :--- | :--- | :--- |
+| `/auth/register` | Publik (Guest) | Form dan proses pendaftaran akun baru (`role` default `user`). |
+| `/auth/login` | Publik (Guest) | Form dan proses autentikasi login pengguna. |
+| `/auth/logout` | Terautentikasi | Menghapus *session* pengguna dan mengarahkan kembali ke halaman login. |
+| `/dashboard/index` | Terproteksi (Wajib Login) | Halaman dashboard setelah berhasil login; mengalihkan ke login jika belum login. |
+| `/artikel/index` | Terproteksi (Wajib Login) | Menampilkan daftar artikel. |
+| `/artikel/tambah` | Terproteksi (Wajib Login) | Form dan proses penambahan artikel baru. |
+| `/artikel/ubah` | Terproteksi (Wajib Login) | Form dan proses pengubahan data artikel. |
+| `/admin/kelola` | Terproteksi + Role `admin` | Halaman khusus pengelolaan data admin; ditolak/diblokir untuk role `user`. |
+
+---
+
+## Akun Uji (Tanpa Password Asli)
+
+> Catatan keamanan: Password asli tidak dicantumkan di dokumentasi. Gunakan kredensial akun uji masing-masing saat pengujian lokal.
+
+| Email Akun Uji | Role Awal / Uji | Keterangan Penggunaan |
+| :--- | :--- | :--- |
+| `user_uji@example.com` | `user` | Menguji registrasi, login/logout, menu standar, dan penolakan akses `/admin/kelola`. |
+| `admin_uji@example.com` | `admin` | Menguji akses menu **Kelola Admin** dan halaman `/admin/kelola` (setelah update `role` di tabel `users` dan login ulang). |
+
+---
+
+## Cara Menjalankan Aplikasi
+1. Letakkan folder project `lab10_php_oop` di dalam direktori `htdocs` (XAMPP), misalnya `C:\xampp\htdocs\lab10_php_oop`.
+2. Jalankan **Apache** dan **MySQL** melalui XAMPP Control Panel.
+3. Buat database di phpMyAdmin dan pastikan tabel `users` sudah memiliki kolom `password_hash VARCHAR(255)` serta sesuaikan konfigurasi koneksi database pada project.
+4. Buka browser dan akses `http://localhost/lab10_php_oop/auth/register` atau `http://localhost/lab10_php_oop/auth/login`.
+5. Uji alur registrasi, login, akses rute terproteksi, logout, dan pengujian hak akses `user` vs `admin`.
+
+---
+
+## Dokumentasi Screenshot & Bukti Pengujian
+
+Sesuaikan nama file gambar di bawah ini dengan nama file yang tersimpan di folder `screenshots/`.
+
+1. **Struktur Direktori Project**
+   - **File:** `screenshots/struktur-direktori.png`
+   - **Maksud:** Memperlihatkan susunan folder (`class/`, `module/`, `screenshots/`, `template/`) dan file utama (`index.php`, `.htaccess`, `README.md`) di panel Explorer VS Code.
+  
+    <img width="103" height="401" alt="Screenshot 2026-12-12 150546" src="https://github.com/user-attachments/assets/ba6133a4-3a4c-4889-ad28-75c50ce21513" />
+
+
+2. **Halaman Registrasi Pengguna**
+   - **File:** `screenshots/halaman-registrasi.png`
+   - **Maksud:** Menampilkan form registrasi (`Nama`, `Email`, `Password`, `Konfirmasi Password`, tombol `Daftar`) pada URL `localhost/lab10_php_oop/auth/register`.
+
+     <img width="959" height="174" alt="Screenshot 2026-12-12 145644" src="https://github.com/user-attachments/assets/b14f43ee-730e-40df-8353-9bdc2a2752ca" />
+
+
+3. **Penyimpanan Hash Password di Database (`users`)**
+   - **File:** `screenshots/db-password-hash.png`
+   - **Maksud:** Membuktikan bahwa password pengguna tersimpan dalam bentuk *hash* aman (`password_hash()`) di tabel `users` pada phpMyAdmin, bukan *plain text*.
+  
+     <img width="439" height="98" alt="Screenshot 2026-12-12 150846" src="https://github.com/user-attachments/assets/563684c9-94cd-45d0-aa7f-b6332690614d" />
+
+
+4. **Halaman Login**
+   - **File:** `screenshots/halaman-login.png`
+   - **Maksud:** Menampilkan form login (`Email`, `Password`, tombol `Login`) pada URL `localhost/lab10_php_oop/auth/login`.
+
+     <img width="956" height="182" alt="Screenshot 2026-12-12 150751" src="https://github.com/user-attachments/assets/a899190a-4946-459c-abbd-84639aa293b3" />
+
+
+5. **Halaman Dashboard (Setelah Login)**
+   - **File:** `screenshots/halaman-dashboard.png`
+   - **Maksud:** Menampilkan halaman dashboard setelah pengguna berhasil terautentikasi beserta navigasi menu sesuai *session*.
+
+     <img width="958" height="176" alt="Screenshot 2026-12-12 150810" src="https://github.com/user-attachments/assets/3d2ae5a0-c456-49f2-bdc1-73d9dda9bcb7" />
+     <br>
+     <img width="959" height="178" alt="Screenshot 2026-12-12 150909" src="https://github.com/user-attachments/assets/e3600520-3939-4c88-b9b8-1ba5be00e7b5" />
+
+
+6. **Logout & Akses Dashboard Tanpa Login (Teralihkan / Terblokir)**
+   - **File:** `screenshots/akses-dashboard-tanpa-login.png`
+   - **Maksud:** Membuktikan bahwa setelah *logout* (atau saat belum login), percobaan mengakses `localhost/lab10_php_oop/dashboard/index` diblokir/dialihkan kembali ke halaman login.
+     <img width="958" height="179" alt="Screenshot 2026-12-12 142400" src="https://github.com/user-attachments/assets/7728e14a-9fd4-476a-a903-61fc80e339bf" />
+
+
+7. **Pengujian Role — Akses Ditolak untuk Role `user`**
+   - **File:** `screenshots/role-user-ditolak.png`
+   - **Maksud:** Membuktikan bahwa pengguna dengan `role = user` tidak memiliki akses ke route khusus admin (`/admin/kelola`) dan tidak melihat menu admin yang seharusnya khusus `admin`.
+     
+     <img width="959" height="176" alt="Screenshot 2026-12-12 145211" src="https://github.com/user-attachments/assets/f6d60979-9c6f-4d63-8782-4ef8fdfeff97" />
+
+
+8. **Pengujian Role — Akses Berhasil untuk Role `admin`**
+   - **File:** `screenshots/role-admin-berhasil.png`
+   - **Maksud:** Membuktikan bahwa setelah `role` diubah menjadi `admin` di tabel `users` dan pengguna melakukan *logout* lalu *login* ulang, menu **Kelola Admin** muncul dan halaman `localhost/lab10_php_oop/admin/kelola` dapat diakses.
+     <img width="959" height="176" alt="Screenshot 2026-12-12 145211" src="https://github.com/user-attachments/assets/32c6f9d3-5da7-461a-848e-0dd6d827eafd" />
+
+
+---
+
+## Kendala & Solusi
+1. **Perubahan `role` di database belum langsung mengubah hak akses di browser:**
+   - **Kendala:** Saat nilai `role` diubah dari `user` menjadi `admin` langsung di tabel `users` pada phpMyAdmin, halaman yang sedang terbuka masih membaca hak akses lama.
+   - **Solusi:** Data pengguna disimpan ke dalam `$_SESSION` pada saat login, sehingga diperlukan proses **Logout** lalu **Login kembali** agar *session* memuat data `role` terbaru dari database.
+2. **Akses route terproteksi dan route admin saat status sesi berbeda:**
+   - **Kendala:** Mengakses route seperti `/dashboard/index` tanpa login atau mengakses `/admin/kelola` dengan *role* `user` berisiko membocorkan halaman jika pengecekan akses tidak dilakukan secara terpusat.
+   - **Solusi:** Memastikan pengecekan autentikasi (`login`) dan otorisasi (`role`) berjalan pada *router* terpusat di `index.php` sebelum merender *module* tujuan, sehingga akses tidak sah ditolak atau dialihkan ke halaman login.
+
+---
+
+## Pertanyaan & Jawaban Pemahaman
+
+# Jawaban Pertanyaan Pemahaman — Praktikum 11: Autentikasi dan Manajemen Sesi PHP
+
+## 1. Apa perbedaan autentikasi dan otorisasi?
+* **Autentikasi (*Authentication*)** adalah proses memverifikasi **siapa** pengguna tersebut (misalnya mencocokkan *email*/*username* dan *password* saat *login*) untuk memastikan identitasnya sah.
+* **Otorisasi (*Authorization*)** adalah proses menentukan **apa yang boleh dilakukan atau diakses** oleh pengguna yang sudah terautentikasi berdasarkan hak akses atau *role*-nya (misalnya hanya `admin` yang boleh mengakses halaman pengelolaan atau hapus data).
+
+## 2. Mengapa password tidak boleh disimpan sebagai teks biasa?
+* Jika *database* bocor atau terekspos, seluruh *password* pengguna akan langsung terbaca.
+* Banyak pengguna memakai ulang *password* yang sama di berbagai layanan, sehingga kebocoran satu *database* dapat membahayakan akun mereka di situs lain.
+* Karena itu, *password* harus di-hash menggunakan algoritma *hash* kriptografi yang kuat dan lambat (seperti `password_hash()` dengan `PASSWORD_DEFAULT` / bcrypt/Argon2).
+
+## 3. Apa perbedaan `password_hash()` dan `password_verify()`?
+* **`password_hash()`** digunakan saat registrasi atau ganti *password* untuk mengubah *password* teks biasa menjadi *string hash* aman (sudah menyertakan *salt* acak dan parameter algoritma di dalamnya).
+* **`password_verify()`** digunakan saat *login* untuk mencocokkan *password* inputan pengguna dengan *hash* yang tersimpan di *database* secara aman terhadap *timing attack*. Tidak perlu men-hash ulang secara manual lalu membandingkan dengan `==` atau `===` karena tiap *hash* memiliki *salt* unik.
+
+## 4. Apa fungsi `session_start()` dan mengapa dipanggil sebelum output?
+* **`session_start()`** berfungsi memulai sesi baru atau melanjutkan sesi yang sudah ada berdasarkan *session ID* (biasanya lewat *cookie*), sehingga variabel `$_SESSION` dapat dibaca dan ditulis lintas *request*.
+* Fungsi ini harus dipanggil **sebelum *output* apa pun** dikirim ke browser (termasuk spasi, karakter *newline*, atau *UTF-8 BOM* sebelum `<?php`) karena mekanisme sesi mengirim *header* HTTP `Set-Cookie`. Jika *output* sudah terkirim, PHP akan memunculkan peringatan *`Headers already sent`*.
+
+## 5. Mengapa `session_regenerate_id(true)` dipanggil setelah login?
+* Memanggil `session_regenerate_id(true)` mengganti *session ID* lama dengan ID baru setelah *login* berhasil dan menghapus data sesi lama (`true`), guna mencegah serangan ***session fixation***.
+* Dengan begitu, *session ID* yang mungkin sempat diketahui penyerang sebelum pengguna *login* tidak bisa dipakai untuk mengambil alih sesi setelah pengguna berhasil masuk.
+
+## 6. Data apa yang layak disimpan ke session?
+* Data identitas dan hak akses utama yang sering dipakai di *request* berikutnya, seperti `user_id`, `name`, `email`, `role`, serta status *login* (misalnya `logged_in = true`).
+* **Hindari** menyimpan data sensitif seperti *password* atau *hash password*, data rahasia/kredensial pihak ketiga, atau data berukuran terlalu besar.
+
+## 7. Mengapa route dashboard harus diperiksa di sisi server?
+* *Client* (browser/JavaScript/HTML) sepenuhnya berada di bawah kendali pengguna, sehingga *redirect* atau penyembunyian tampilan di sisi klien mudah dilewati atau dimanipulasi.
+* Pemeriksaan di sisi server (pada *front controller* / *handler route* / *guard* sebelum merender halaman atau memproses aksi) menjamin akses tanpa sesi valid langsung ditolak oleh server.
+
+## 8. Apa perbedaan menyembunyikan menu dan membatasi akses route?
+* **Menyembunyikan menu** (misalnya di `sidebar.php` atau *template*) hanya mengatur antarmuka pengguna agar tautan tidak tampil bagi pengguna yang belum *login* atau tidak berhak—ini sifatnya **UX/tampilan**, bukan pengamanan.
+* **Membatasi akses route** adalah **pengamanan sebenarnya** di sisi server yang mengecek status *login* dan *role* setiap kali URL/route diakses langsung, meski menunya disembunyikan atau tidak ada tautannya.
+
+## 9. Mengapa role tidak boleh dipilih bebas saat registrasi publik?
+* Jika formulir registrasi publik mengizinkan pengguna memilih *role* (misalnya `admin`), siapa pun bisa mendaftar sebagai `admin` dan mendapatkan hak akses penuh atau pengelolaan data sensitif.
+* Saat registrasi publik, *role* harus ditetapkan secara paksa di sisi server ke *role* standar terendah (misalnya `user` atau `member`), sementara promosi *role* dilakukan oleh *admin* melalui fitur terpisah yang terlindungi.
+
+## 10. Jelaskan alur login hingga dashboard ditampilkan.
+1. Pengguna mengakses halaman *login* (`auth/login`), lalu mengisi *email* dan *password* dan mengirim *form* (POST).
+2. Server memanggil `session_start()`, memvalidasi input, dan mencari data pengguna berdasarkan *email* di *database* menggunakan *prepared statement*.
+3. Server memverifikasi *password* menggunakan `password_verify($password, $user['password_hash'])`.
+4. Jika valid, server memanggil `session_regenerate_id(true)` lalu menyimpan data sesi yang diperlukan ke `$_SESSION` (misalnya `user_id`, `name`, `email`, `role`).
+5. Server mengarahkan (*redirect*) pengguna ke *route* dashboard (misalnya `dashboard`).
+6. Saat *request* ke *route* dashboard diproses, server memeriksa `$_SESSION` (memastikan sudah *login* dan memenuhi syarat akses), lalu memuat *view/template* dashboard beserta data pengguna dari sesi.
+
 # LAPORAN PRAKTIKUM PEMROGRAMAN WEB
 
 ## Modul 10: PHP OOP, Arsitektur Modular, dan Integrasi Database MySQL
