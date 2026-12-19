@@ -10,11 +10,11 @@
 ---
 
 ## Tujuan Praktikum
-- Mengimplementasikan endpoint REST API GET berbasis JSON untuk menampilkan data dari proyek PHP OOP modular (lab10_php_oop)[cite: 3, 4, 5].
-- Membangun halaman frontend yang mengonsumsi API menggunakan Fetch API serta menangani loading state, empty state, dan error state[cite: 3, 6, 7].
-- Menambahkan endpoint POST untuk membuat data baru secara asinkron tanpa memuat ulang seluruh halaman[cite: 3, 8, 9, 10].
-- Mengamankan endpoint POST agar hanya dapat diakses oleh pengguna yang sudah terautentikasi ($_SESSION['user']), sekaligus memvalidasi input dan status HTTP (200, 201, 401, 422, 500)[cite: 3, 4, 10].
-- Mendokumentasikan alur request/response (termasuk Network tab), kendala debugging, serta menjaga fitur CRUD dan autentikasi Praktikum 10–11 tetap berjalan[cite: 3, 4].
+- Mengimplementasikan endpoint REST API GET berbasis JSON untuk menampilkan data dari proyek PHP OOP modular (lab10_php_oop).
+- Membangun halaman frontend yang mengonsumsi API menggunakan Fetch API serta menangani loading state, empty state, dan error state.
+- Menambahkan endpoint POST untuk membuat data baru secara asinkron tanpa memuat ulang seluruh halaman.
+- Mengamankan endpoint POST agar hanya dapat diakses oleh pengguna yang sudah terautentikasi ($_SESSION['user']), sekaligus memvalidasi input dan status HTTP (200, 201, 401, 422, 500).
+- Mendokumentasikan alur request/response (termasuk Network tab), kendala debugging, serta menjaga fitur CRUD dan autentikasi Praktikum 10–11 tetap berjalan.
 
 ---
 
@@ -146,55 +146,55 @@ Pengujian dilakukan pada `http://localhost/lab10_php_oop/index.php/artikel/api-d
 
 <img width="959" height="98" alt="Screenshot 2026-12-19 161524" src="https://github.com/user-attachments/assets/655aa296-68ca-4239-9818-38f36a688980" />
 
-> **Keterangan:** Hasil akses langsung ke `localhost/lab10_php_oop/api/artikel.php` yang mengembalikan daftar artikel dalam format JSON (`success: true`)[cite: 5].
+> **Keterangan:** Hasil akses langsung ke `localhost/lab10_php_oop/api/artikel.php` yang mengembalikan daftar artikel dalam format JSON (`success: true`).
 
 ### 2. Halaman API Demo — Loading State (Fetch GET)
 
 <img width="953" height="317" alt="Screenshot 2026-12-19 162335" src="https://github.com/user-attachments/assets/81ae5bf5-b192-4d51-80fe-63781e02b4c2" />
 
-> **Keterangan:** Tampilan awal saat membuka halaman demo API sebelum data dari `fetch()` selesai dimuat (`Data akan dimuat...`)[cite: 6].
+> **Keterangan:** Tampilan awal saat membuka halaman demo API sebelum data dari `fetch()` selesai dimuat (`Data akan dimuat...`).
 
 ### 3. Halaman API Demo — Hasil Load Data GET (200 OK)
 
 <img width="959" height="323" alt="Screenshot 2026-12-19 162836" src="https://github.com/user-attachments/assets/781dd8ea-b2e6-4ef7-b117-23133276e2a5" />
 
-> **Keterangan:** Daftar artikel berhasil tampil dinamis di halaman API demo setelah request `GET` sukses[cite: 7].
+> **Keterangan:** Daftar artikel berhasil tampil dinamis di halaman API demo setelah request `GET` sukses.
 
 ### 4. Halaman API Demo — Form Tambah Artikel (Sebelum Input)
 
 <img width="959" height="426" alt="Screenshot 2026-12-19 164327" src="https://github.com/user-attachments/assets/2c225c4e-0d45-4028-92d3-c2d5877784e9" />
 
-> **Keterangan:** Tampilan form input `Judul` dan `Isi` pada halaman API demo sebelum diisi[cite: 8].
+> **Keterangan:** Tampilan form input `Judul` dan `Isi` pada halaman API demo sebelum diisi.
 
 ### 5. Pengisian Form POST Artikel pada Halaman API Demo
 
 <img width="954" height="431" alt="Screenshot 2026-12-19 164517" src="https://github.com/user-attachments/assets/79391261-133c-497a-a965-d7148a8e9c99" />
 
-> **Keterangan:** Contoh pengisian form `POST` (`Uji Integrasi API Praktikum...`) sebelum dikirim ke endpoint API[cite: 9].
+> **Keterangan:** Contoh pengisian form `POST` (`Uji Integrasi API Praktikum...`) sebelum dikirim ke endpoint API.
 
 ### 6. Pengujian Keamanan POST Tanpa Login (401 Unauthorized)
 
 <img width="959" height="409" alt="Screenshot 2026-12-19 164546" src="https://github.com/user-attachments/assets/8ecb4a46-19b6-4f79-b9dd-bec5e2c4a800" />
 
-> **Keterangan:** Permintaan `POST` ditolak (`Gagal menyimpan: Silakan login terlebih dahulu.`) karena sesi login belum aktif[cite: 10].
+> **Keterangan:** Permintaan `POST` ditolak (`Gagal menyimpan: Silakan login terlebih dahulu.`) karena sesi login belum aktif.
 
 ### 7. Form Tambah Artikel CRUD (Setelah Login)
 
 <img width="959" height="265" alt="Screenshot 2026-12-19 165048" src="https://github.com/user-attachments/assets/c75f405c-affb-4d7f-9251-7d9c71a78dd1" />
 
-> **Keterangan:** Pengisian artikel melalui halaman `Tambah Artikel` bawaan modul CRUD setelah login[cite: 11].
+> **Keterangan:** Pengisian artikel melalui halaman `Tambah Artikel` bawaan modul CRUD setelah login.
 
 ### 8. Konfirmasi Simpan Artikel pada Halaman Tambah Artikel
 
 <img width="959" height="299" alt="Screenshot 2026-12-19 165105" src="https://github.com/user-attachments/assets/d3a8b19d-15f8-4d9e-8b38-0458ec4a496e" />
 
-> **Keterangan:** Pesan `Artikel berhasil disimpan.` setelah submit pada halaman `Tambah Artikel`[cite: 12].
+> **Keterangan:** Pesan `Artikel berhasil disimpan.` setelah submit pada halaman `Tambah Artikel`.
 
 ### 9. Verifikasi Data Tersimpan di Halaman Daftar Artikel
 
 <img width="956" height="279" alt="Screenshot 2026-12-19 165114" src="https://github.com/user-attachments/assets/e0194491-22be-472a-a7fb-eccdf8bf94e3" />
 
-> **Keterangan:** Tabel `Daftar Artikel` menampilkan data yang sudah tersimpan termasuk `Uji Integrasi API Praktikum 12`[cite: 13].
+> **Keterangan:** Tabel `Daftar Artikel` menampilkan data yang sudah tersimpan termasuk `Uji Integrasi API Praktikum 12`.
 ---
 
 ## Kendala & Langkah Debugging
@@ -227,7 +227,7 @@ Pengujian dilakukan pada `http://localhost/lab10_php_oop/index.php/artikel/api-d
 ---
 
 ## Kesimpulan
-Integrasi REST API GET dan POST pada lab10_php_oop berhasil dijalankan dengan alur data yang konsisten antara database, endpoint JSON, dan antarmuka Fetch API[cite: 3, 4, 5, 7, 13]. Proteksi sesi pada POST terbukti menolak permintaan saat belum login (401 Unauthorized) dan menerima data setelah autentikasi aktif, sehingga data baru tersimpan permanen dan tampil pada daftar artikel tanpa mengganggu modul CRUD sebelumnya[cite: 3, 4, 10, 12, 13].
+Integrasi REST API GET dan POST pada lab10_php_oop berhasil dijalankan dengan alur data yang konsisten antara database, endpoint JSON, dan antarmuka Fetch API. Proteksi sesi pada POST terbukti menolak permintaan saat belum login (401 Unauthorized) dan menerima data setelah autentikasi aktif, sehingga data baru tersimpan permanen dan tampil pada daftar artikel tanpa mengganggu modul CRUD sebelumnya.
 
 ---
 
