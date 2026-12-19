@@ -1,3 +1,222 @@
+# Praktikum 12: Integrasi REST API (PHP OOP & Fetch API)
+
+## Identitas Mahasiswa
+- **Nama:** Nabila Lutfia Sari
+- **NIM:** 312510040
+- **Program Studi:** Teknik Informatika
+- **Mata Kuliah:** Pemrograman Web
+- **Universitas:** Universitas Pelita Bangsa
+
+---
+
+## Ringkasan & Kesesuaian Modul (Bagian 11, 13, 14)
+- **Repository:** Menggunakan repository yang sama dengan Praktikum 10–11 (`lab10_php_oop`), dengan menjaga seluruh fitur CRUD dan autentikasi sebelumnya tetap berjalan.
+- **Adaptasi Domain:** Endpoint API dan halaman demo diimplementasikan pada modul **artikel** (`api/artikel.php` dan `module/artikel/api-demo.php`) menggunakan `Database::getAllArtikel`, `Database::insertArtikel`, dan `Database::getLastInsertId`.
+- **Pengayaan (`PUT`/`PATCH` & `DELETE`):** Belum diimplementasikan pada praktikum ini (fokus pada `GET` publik dan `POST` terproteksi session).
+- **Cara Menjalankan Aplikasi:**
+  1. Jalankan Apache & MySQL/MariaDB melalui XAMPP.
+  2. Pastikan database dan tabel artikel sudah tersedia sesuai konfigurasi di `config.php`.
+  3. Buka `http://localhost/lab10_php_oop/index.php/artikel/api-demo` untuk uji API/Fetch, atau `http://localhost/lab10_php_oop/artikel/index` untuk melihat daftar artikel.
+
+---
+
+## Struktur Direktori Proyek
+```text
+lab10_php_oop/
+├── api/
+│   └── artikel.php              # Endpoint REST API (GET & POST JSON)
+├── assets/
+│   └── js/
+│       └── artikel-api.js       # Client-side Fetch API (GET & POST handler)
+├── class/
+│   ├── Auth.php                 # Autentikasi & kontrol hak akses
+│   ├── Database.php             # Koneksi MySQLi & query artikel
+│   └── Form.php                 # Helper form dinamis
+├── module/
+│   ├── admin/
+│   │   └── kelola.php
+│   ├── artikel/
+│   │   ├── api-demo.php         # Halaman demo konsumsi REST API
+│   │   ├── index.php            # Halaman daftar artikel
+│   │   ├── tambah.php
+│   │   └── ubah.php
+│   ├── auth/
+│   │   ├── login.php
+│   │   ├── logout.php
+│   │   └── register.php
+│   └── dashboard/
+│       └── index.php
+├── screenshots/                 # Dokumentasi hasil pengujian
+├── template/
+│   ├── footer.php
+│   ├── header.php
+│   └── sidebar.php
+├── .htaccess
+├── config.php
+├── index.php                    # Front controller & routing modular
+└── README.md
+```
+
+---
+
+## Spesifikasi Endpoint API
+
+| Method | Endpoint | Autentikasi | Fungsi | Status Respons Utama |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/lab10_php_oop/api/artikel.php` | Publik | Mengambil seluruh daftar artikel (JSON) | `200 OK`, `500 Internal Server Error` |
+| `POST` | `/lab10_php_oop/api/artikel.php` | Wajib Login (`$_SESSION['user']`) | Menambahkan artikel baru ke database | `201 Created`, `401 Unauthorized`, `422 Unprocessable Entity`, `500` |
+
+### 1. Mengambil Daftar Artikel (`GET`)
+- **URL:** `/lab10_php_oop/api/artikel.php`
+- **Akses:** Publik (tanpa login)
+- **Respons Sukses (`200 OK`):**
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "id": 1,
+        "judul": "Layout Modular PHP",
+        "isi": "Pemisahan header, sidebar, dan footer membantu menjaga struktur halaman tetap teratur saat modul aplikasi bertambah."
+      }
+    ]
+  }
+  ```
+
+### 2. Menambahkan Artikel Baru (`POST`)
+- **URL:** `/lab10_php_oop/api/artikel.php`
+- **Akses:** Terproteksi Session (`$_SESSION['user']` harus aktif)
+- **Header:** `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "judul": "Uji Integrasi API Praktikum 12",
+    "isi": "Menambahkan artikel baru melalui fetch POST setelah login session aktif."
+  }
+  ```
+- **Respons Sukses (`201 Created`):**
+  ```json
+  {
+    "success": true,
+    "message": "Artikel berhasil ditambahkan.",
+    "data": {
+      "id": 3,
+      "judul": "Uji Integrasi API Praktikum 12",
+      "isi": "Menambahkan artikel baru melalui fetch POST setelah login session aktif."
+    }
+  }
+  ```
+- **Respons Gagal Belum Login (`401 Unauthorized`):**
+  ```json
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu."
+  }
+  ```
+- **Respons Gagal Validasi (`422 Unprocessable Entity`):**
+  ```json
+  {
+    "success": false,
+    "message": "Judul dan isi wajib diisi."
+  }
+  ```
+
+---
+
+## Pengujian & Hasil
+Pengujian dilakukan pada `http://localhost/lab10_php_oop/index.php/artikel/api-demo`:
+1. **GET Otomatis:** Data artikel termuat via `fetch()` tanpa reload halaman (`200 OK`).
+2. **POST Tanpa Login:** Ditolak dengan `401 Unauthorized` dan pesan *"Silakan login terlebih dahulu."*
+3. **POST Setelah Login:** Data tersimpan ke database (`201 Created`), daftar di `api-demo` ter-update otomatis, dan muncul di `/artikel/index`.
+
+---
+
+## Dokumentasi Screenshot
+
+### 1. Respons JSON Endpoint GET /api/artikel.php
+
+<img width="959" height="98" alt="Screenshot 2026-12-19 161524" src="https://github.com/user-attachments/assets/655aa296-68ca-4239-9818-38f36a688980" />
+
+> **Keterangan:** Hasil akses langsung ke `localhost/lab10_php_oop/api/artikel.php` yang mengembalikan daftar artikel dalam format JSON (`success: true`)[cite: 5].
+
+### 2. Halaman API Demo — Loading State (Fetch GET)
+
+<img width="953" height="317" alt="Screenshot 2026-12-19 162335" src="https://github.com/user-attachments/assets/81ae5bf5-b192-4d51-80fe-63781e02b4c2" />
+
+> **Keterangan:** Tampilan awal saat membuka halaman demo API sebelum data dari `fetch()` selesai dimuat (`Data akan dimuat...`)[cite: 6].
+
+### 3. Halaman API Demo — Hasil Load Data GET (200 OK)
+
+<img width="959" height="323" alt="Screenshot 2026-12-19 162836" src="https://github.com/user-attachments/assets/781dd8ea-b2e6-4ef7-b117-23133276e2a5" />
+
+> **Keterangan:** Daftar artikel berhasil tampil dinamis di halaman API demo setelah request `GET` sukses[cite: 7].
+
+### 4. Halaman API Demo — Form Tambah Artikel (Sebelum Input)
+
+<img width="959" height="426" alt="Screenshot 2026-12-19 164327" src="https://github.com/user-attachments/assets/2c225c4e-0d45-4028-92d3-c2d5877784e9" />
+
+> **Keterangan:** Tampilan form input `Judul` dan `Isi` pada halaman API demo sebelum diisi[cite: 8].
+
+### 5. Pengisian Form POST Artikel pada Halaman API Demo
+
+<img width="954" height="431" alt="Screenshot 2026-12-19 164517" src="https://github.com/user-attachments/assets/79391261-133c-497a-a965-d7148a8e9c99" />
+
+> **Keterangan:** Contoh pengisian form `POST` (`Uji Integrasi API Praktikum...`) sebelum dikirim ke endpoint API[cite: 9].
+
+### 6. Pengujian Keamanan POST Tanpa Login (401 Unauthorized)
+
+<img width="959" height="409" alt="Screenshot 2026-12-19 164546" src="https://github.com/user-attachments/assets/8ecb4a46-19b6-4f79-b9dd-bec5e2c4a800" />
+
+> **Keterangan:** Permintaan `POST` ditolak (`Gagal menyimpan: Silakan login terlebih dahulu.`) karena sesi login belum aktif[cite: 10].
+
+### 7. Form Tambah Artikel CRUD (Setelah Login)
+
+<img width="959" height="265" alt="Screenshot 2026-12-19 165048" src="https://github.com/user-attachments/assets/c75f405c-affb-4d7f-9251-7d9c71a78dd1" />
+
+> **Keterangan:** Pengisian artikel melalui halaman `Tambah Artikel` bawaan modul CRUD setelah login[cite: 11].
+
+### 8. Konfirmasi Simpan Artikel pada Halaman Tambah Artikel
+
+<img width="959" height="299" alt="Screenshot 2026-12-19 165105" src="https://github.com/user-attachments/assets/d3a8b19d-15f8-4d9e-8b38-0458ec4a496e" />
+
+> **Keterangan:** Pesan `Artikel berhasil disimpan.` setelah submit pada halaman `Tambah Artikel`[cite: 12].
+
+### 9. Verifikasi Data Tersimpan di Halaman Daftar Artikel
+
+<img width="956" height="279" alt="Screenshot 2026-12-19 165114" src="https://github.com/user-attachments/assets/e0194491-22be-472a-a7fb-eccdf8bf94e3" />
+
+> **Keterangan:** Tabel `Daftar Artikel` menampilkan data yang sudah tersimpan termasuk `Uji Integrasi API Praktikum 12`[cite: 13].
+---
+
+## Kendala & Langkah Debugging
+- **Method selain `GET` ditolak di awal:** `api/artikel.php` sempat mengembalikan `405` sebelum handler `POST` ditambahkan; diperbaiki dengan pengecekan `$_SERVER['REQUEST_METHOD']` dan validasi `$_SESSION['user']`.
+- **Sinkronisasi session & daftar:** Memastikan `fetch()` `POST` memakai `credentials: 'same-origin'` dan memanggil ulang `loadArtikel()` setelah respons `201`.
+
+---
+
+## Pertanyaan Pemahaman (Bagian 12)
+1. **Perbedaan API dan REST API:** API adalah antarmuka komunikasi antar-perangkat lunak; REST API adalah gaya arsitektur API berbasis HTTP (stateless, resource-based, umumnya JSON).
+
+2. **Fungsi endpoint:** Alamat URL spesifik tempat klien mengirim request dan menerima respons dari server.
+
+3. **Perbedaan `GET`, `POST`, `PUT`/`PATCH`, dan `DELETE`:** `GET` membaca data, `POST` membuat data baru, `PUT`/`PATCH` memperbarui data (menyeluruh/sebagian), `DELETE` menghapus data.
+
+4. **Alasan API sering memakai JSON:** Ringan, mudah dibaca, dan mudah diproses di JavaScript/Fetch.
+
+5. **Perbedaan JSON dan `form-urlencoded`:** JSON membawa struktur data bertipe/bersarang di body mentah; `form-urlencoded` mengirim pasangan `key=value` ala form HTML.
+
+6. **Kenapa `response.ok` perlu dicek:** `fetch()` tidak otomatis melempar error untuk status `4xx`/`5xx`, sehingga `response.ok` perlu diperiksa sebelum memakai data.
+
+7. **Fungsi `JSON.stringify()` dan `response.json()`:** `JSON.stringify()` mengubah objek JS menjadi string JSON untuk dikirim; `response.json()` mengurai body JSON menjadi objek JS.
+
+8. **Kenapa `POST` harus divalidasi di server:** Input klien bisa dimanipulasi, jadi autentikasi, kelengkapan field, dan aturan data wajib dicek ulang di backend.
+
+9. **Kenapa session cookie perlu mempertimbangkan CSRF:** Cookie dikirim otomatis oleh browser lintas permintaan, sehingga perlu perlindungan seperti `SameSite`, validasi origin, atau CSRF token.
+
+10. **Perbedaan `401`, `403`, `404`, dan `500`:** `401` belum terautentikasi, `403` terautentikasi tetapi tidak berwenang, `404` endpoint/resource tidak ditemukan, `500` kesalahan internal server.
+
+---
+
 # Praktikum 11 — Autentikasi, Role-Based Access Control (RBAC), & Keamanan Session (`lab10_php_oop`)
 
 ## Identitas Praktikan
