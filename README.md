@@ -9,6 +9,15 @@
 
 ---
 
+## Tujuan Praktikum
+- Mengimplementasikan endpoint REST API GET berbasis JSON untuk menampilkan data dari proyek PHP OOP modular (lab10_php_oop)[cite: 3, 4, 5].
+- Membangun halaman frontend yang mengonsumsi API menggunakan Fetch API serta menangani loading state, empty state, dan error state[cite: 3, 6, 7].
+- Menambahkan endpoint POST untuk membuat data baru secara asinkron tanpa memuat ulang seluruh halaman[cite: 3, 8, 9, 10].
+- Mengamankan endpoint POST agar hanya dapat diakses oleh pengguna yang sudah terautentikasi ($_SESSION['user']), sekaligus memvalidasi input dan status HTTP (200, 201, 401, 422, 500)[cite: 3, 4, 10].
+- Mendokumentasikan alur request/response (termasuk Network tab), kendala debugging, serta menjaga fitur CRUD dan autentikasi Praktikum 10–11 tetap berjalan[cite: 3, 4].
+
+---
+
 ## Ringkasan & Kesesuaian Modul (Bagian 11, 13, 14)
 - **Repository:** Menggunakan repository yang sama dengan Praktikum 10–11 (`lab10_php_oop`), dengan menjaga seluruh fitur CRUD dan autentikasi sebelumnya tetap berjalan.
 - **Adaptasi Domain:** Endpoint API dan halaman demo diimplementasikan pada modul **artikel** (`api/artikel.php` dan `module/artikel/api-demo.php`) menggunakan `Database::getAllArtikel`, `Database::insertArtikel`, dan `Database::getLastInsertId`.
@@ -214,6 +223,11 @@ Pengujian dilakukan pada `http://localhost/lab10_php_oop/index.php/artikel/api-d
 9. **Kenapa session cookie perlu mempertimbangkan CSRF:** Cookie dikirim otomatis oleh browser lintas permintaan, sehingga perlu perlindungan seperti `SameSite`, validasi origin, atau CSRF token.
 
 10. **Perbedaan `401`, `403`, `404`, dan `500`:** `401` belum terautentikasi, `403` terautentikasi tetapi tidak berwenang, `404` endpoint/resource tidak ditemukan, `500` kesalahan internal server.
+
+---
+
+## Kesimpulan
+Integrasi REST API GET dan POST pada lab10_php_oop berhasil dijalankan dengan alur data yang konsisten antara database, endpoint JSON, dan antarmuka Fetch API[cite: 3, 4, 5, 7, 13]. Proteksi sesi pada POST terbukti menolak permintaan saat belum login (401 Unauthorized) dan menerima data setelah autentikasi aktif, sehingga data baru tersimpan permanen dan tampil pada daftar artikel tanpa mengganggu modul CRUD sebelumnya[cite: 3, 4, 10, 12, 13].
 
 ---
 
